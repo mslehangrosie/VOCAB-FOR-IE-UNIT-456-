@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ms Lê Hằng English</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Thư viện tạo hiệu ứng pháo hoa Confetti khi chọn đúng hoặc đạt điểm cao -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        @keyframes gradientBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes floatShapes {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(10deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #8854C0, #FDCB6E, #00C9A7, #E84393);
+            background-size: 400% 400%;
+            animation: gradientBg 18s ease infinite;
+            padding: 20px;
+            color: #2d3436;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Họa tiết SVG lơ lửng chuyển động làm nền độc lập tăng tính sinh động */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.18;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M10 15 L18 15 L18 23 L10 23 Z' fill='%23FFF'/%3E%3Ccircle cx='50' cy='20' r='8' fill='%23FFF'/%3E%3Cpolygon points='30,50 38,62 22,62' fill='%23FFF'/%3E%3Cpath d='M60 55 H70 V65 H60 Z' fill='%23FFF'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            animation: floatShapes 8s ease-in-out infinite;
+        }
+
+        .container {
+            max-width: 1020px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header phong cách tối giản nhưng rực rỡ */
+        header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 16px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            margin-bottom: 25px;
+            border: 4px solid #6C5CE7;
+        }
+
+        header h1 {
+            color: #6C5CE7;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Unit & Tab Navigation */
+        .nav-section {
+            background: rgba(255, 255, 255, 0.92);
+            padding: 16px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            border: 3px solid #00C9A7;
+        }
+
+        .unit-buttons, .tab-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .unit-buttons {
+            border-bottom: 2px dashed #dfe6e9;
+            padding-bottom: 12px;
+        }
+
+        .btn-unit, .btn-tab {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-unit {
+            background-color: #ffeaa7;
+            color: #d63031;
+            box-shadow: 0 4px 0 #fdcb6e;
+        }
+
+        .btn-unit.active {
+            background-color: #ff7675;
+            color: white;
+            box-shadow: 0 4px 0 #d63031;
+            transform: translateY(2px);
+        }
+
+        .btn-tab {
+            background-color: #81ecec;
+            color: #2d3436;
+            box-shadow: 0 4px 0 #00cec9;
+        }
+
+        .btn-tab.active {
+            background-color: #0984e3;
+            color: white;
+            box-shadow: 0 4px 0 #0056b3;
+            transform: translateY(2px);
+        }
+
+        .btn-unit:hover, .btn-tab:hover {
+            transform: scale(1.03) translateY(-1px);
+        }
+
+        /* Tab Content Container */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Vocab Grid & Flashcard Styling */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .vocab-card-container {
+            perspective: 1000px;
+            height: 180px;
+            cursor: pointer;
+        }
+
+        .vocab-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .vocab-card-container.flipped .vocab-card {
+            transform: rotateY(180deg);
+        }
+
+        .vocab-card-front, .vocab-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 16px 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 3px solid #6C5CE7;
+        }
+
+        .vocab-card-front {
+            background: #ffffff;
+            color: #2d3436;
+        }
+
+        .vocab-card-back {
+            background: #6C5CE7;
+            color: #ffffff;
+            transform: rotateY(180deg);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .vocab-word {
+            font-size: 20px;
+            font-weight: 700;
+            color: #6C5CE7;
+        }
+
+        .vocab-pronounce {
+            font-size: 14px;
+            color: #0984e3;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .vocab-back-meaning {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .vocab-card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .btn-audio, .btn-save {
+            background: #dfe6e9;
+            border: none;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+            box-shadow: 0 3px 0 #b2bec3;
+        }
+
+        .btn-audio:hover, .btn-save:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-save.saved {
+            background: #ff7675;
+            color: white;
+            box-shadow: 0 3px 0 #d63031;
+        }
+
+        /* Quiz Card Styling */
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border: 4px solid #8854C0;
+            margin-bottom: 30px;
+        }
+
+        .question-card {
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            border: 2px solid #dfe6e9;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.03);
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .question-number {
+            background: #e84393;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        /* Nhấn mạnh phát âm/trọng âm bằng màu đỏ chuẩn của Ms Lê Hằng */
+        .red-underline {
+            text-decoration: underline;
+            color: #d63031;
+            font-weight: 700;
+        }
+
+        /* Đáp án trắc nghiệm */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f1f2f6;
+            border: 2px solid #ced6e0;
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 #ced6e0;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #ced6e0;
+            background: #e4e7eb;
+        }
+
+        /* CSS feedback màu ngay lập tức */
+        .option-btn.correct {
+            background-color: #00D26A !important;
+            color: white !important;
+            border-color: #00b359 !important;
+            box-shadow: 0 4px 0 #00b359 !important;
+        }
+
+        .option-btn.wrong {
+            background-color: #FF4757 !important;
+            color: white !important;
+            border-color: #ff2a3a !important;
+            box-shadow: 0 4px 0 #ff2a3a !important;
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        /* Giao diện tương tác Gap Fill */
+        .gap-fill-span {
+            border-bottom: 2px dashed #0984e3;
+            color: #0984e3;
+            font-weight: 700;
+            padding: 0 8px;
+            cursor: pointer;
+            display: inline-block;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .gap-fill-span.answered {
+            border-bottom: none;
+        }
+
+        /* Khung giải thích tự động hiện khi bấm nút */
+        .explanation-box {
+            display: none;
+            background: #f8f9fa;
+            border-left: 6px solid #00C9A7;
+            padding: 15px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .explanation-box.visible {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation-title {
+            color: #00C9A7;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        /* CSS vẽ bảng thông báo Sale Sign */
+        .css-sign {
+            width: 140px;
+            height: 140px;
+            margin: 15px auto;
+            border: 8px solid #d63031;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .css-sign-inner {
+            font-weight: 700;
+            color: #d63031;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.3;
+            padding: 5px;
+        }
+
+        /* CSS vẽ khung tin nhắn điện thoại mockup */
+        .phone-mockup {
+            max-width: 280px;
+            background: #2d3436;
+            border: 8px solid #636e72;
+            border-radius: 22px;
+            margin: 15px auto;
+            padding: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .phone-bubble {
+            background: #00b894;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin: 5px 0;
+            text-align: left;
+            max-width: 90%;
+            word-wrap: break-word;
+        }
+
+        .phone-bubble.sender {
+            background: #dfe6e9;
+            color: #2d3436;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        /* Popup Selector để chọn từ nhanh */
+        .popup-selector {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: white;
+            border: 3px solid #6C5CE7;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            max-width: 90%;
+            width: 330px;
+        }
+
+        .popup-selector.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .popup-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #6C5CE7;
+            text-align: center;
+        }
+
+        .popup-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .popup-opt-btn {
+            background: #f1f2f6;
+            border: 2px solid #ced6e0;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .popup-opt-btn:hover {
+            background: #dfe4ea;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Nút Nộp Bài tổng hợp */
+        .submit-section {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        .btn-submit {
+            background: #e84393;
+            color: white;
+            border: none;
+            padding: 14px 45px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #c92a6c;
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            transform: scale(1.04);
+            box-shadow: 0 8px 0 #c92a6c;
+        }
+
+        /* Hộp thoại kết quả nhận xét của Ms Lê Hằng */
+        .result-dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: white;
+            border-radius: 25px;
+            border: 4px solid #00C9A7;
+            padding: 30px;
+            max-width: 520px;
+            width: 90%;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+            z-index: 2000;
+            text-align: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .result-dialog.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #00C9A7;
+            margin-bottom: 15px;
+        }
+
+        .result-score {
+            font-size: 40px;
+            font-weight: 700;
+            color: #e84393;
+            margin-bottom: 15px;
+        }
+
+        .result-feedback {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .btn-close-dialog {
+            background: #6C5CE7;
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #5143b8;
+        }
+
+        .btn-close-dialog:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay"></div>
+
+    <div class="container">
+        <!-- Tiêu đề bài kiểm tra chuẩn xác Ms Lê Hằng English -->
+        <header>
+            <h1>Ms Lê Hằng English</h1>
+        </header>
+
+        <!-- Trình điều khiển chuyển tiếp giữa các Unit và 2 Tab chính -->
+        <div class="nav-section">
+            <div class="unit-buttons">
+                <button class="btn-unit active" onclick="switchUnit('unit4')">Unit 4: Lifestyles</button>
+                <button class="btn-unit" onclick="switchUnit('unit5')">Unit 5: Student Life</button>
+                <button class="btn-unit" onclick="switchUnit('unit6')">Unit 6: Effective Communication</button>
+            </div>
+            <div class="tab-buttons">
+                <button class="btn-tab active" onclick="switchTab('tab-vocab')">Tab 1: Giao Diện Từ Mới</button>
+                <button class="btn-tab" onclick="switchTab('tab-quiz')">Tab 2: Đề Thi Trắc Nghiệm</button>
+            </div>
+        </div>
+
+        <!-- TAB 1: GIAO DIỆN TỪ MỚI (BẢN ĐẦY ĐỦ 100% TỪ VỰNG TRONG HÌNH) -->
+        <div id="tab-vocab" class="tab-content active">
+            <div class="vocab-grid" id="vocab-list-container">
+                <!-- Nội dung được nạp động qua Javascript -->
+            </div>
+        </div>
+
+        <!-- TAB 2: ĐỀ THI TRẮC NGHIỆM TƯƠNG TÁC SÁNG TẠO -->
+        <div id="tab-quiz" class="tab-content">
+            <div class="quiz-container" id="quiz-questions-container">
+                <!-- Bộ câu hỏi được nạp động qua Javascript -->
+            </div>
+
+            <!-- Nút xác nhận hoàn thành đề thi -->
+            <div class="submit-section">
+                <button class="btn-submit" onclick="submitQuiz()">Nộp Bài Tổng Kết</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nền phủ và các hộp thoại popups tương tác -->
+    <div class="overlay" id="overlay" onclick="closePopup()"></div>
+
+    <div class="popup-selector" id="popup-selector">
+        <div class="popup-title" id="popup-title">Chọn từ điền vào chỗ trống</div>
+        <div class="popup-options" id="popup-options"></div>
+    </div>
+
+    <div class="result-dialog" id="result-dialog">
+        <div class="result-title">KẾT QUẢ BÀI LÀM</div>
+        <div class="result-score" id="result-score-val">0/30</div>
+        <div class="result-feedback" id="result-feedback-val">Đang tải...</div>
+        <button class="btn-close-dialog" onclick="closeResultDialog()">Làm lại / Đóng</button>
+    </div>
+
+    <script>
+        // --- CHỨC NĂNG PHÁT ÂM THANH QUA WEB AUDIO API KHÔNG DÙNG FILE NGOÀI ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playCorrectSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            // Âm hưởng trong trẻo dạng Ding
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+            
+            gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        function playWrongSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            // Âm sắc buồn vui vẻ dạng tèo teo tèo
+            osc.frequency.setValueAtTime(220.00, audioCtx.currentTime); // A3
+            osc.frequency.setValueAtTime(196.00, audioCtx.currentTime + 0.15); // G3
+            osc.frequency.setValueAtTime(146.83, audioCtx.currentTime + 0.3); // D3
+            
+            gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        // Đọc từ vựng trực tiếp bằng SpeechSynthesis giọng Mỹ chuẩn
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Trình duyệt của bạn hiện chưa hỗ trợ phát âm chuẩn SpeechSynthesis!');
+            }
+        }
+
+        // --- CƠ SỞ DỮ LIỆU TỪ VỰNG HOÀN TOÀN 100% CỦA 3 UNIT (THEO ẢNH CHỤP) ---
+        const vocabData = {
+            unit4: [
+                // Nouns
+                { word: "activity", pronounce: "/ækˈtɪvəti/", translation: "hoạt động" },
+                { word: "aspect", pronounce: "/ˈæspekt/", translation: "khía cạnh" },
+                { word: "attitude", pronounce: "/ˈætɪtjuːd/", translation: "thái độ" },
+                { word: "achieve a balance", pronounce: "/əˈtʃiːv ə ˈbæləns/", translation: "đạt được sự cân bằng" },
+                { word: "competition", pronounce: "/ˌkɒmpəˈtɪʃn/", translation: "sự cạnh tranh, cuộc thi" },
+                { word: "creativity", pronounce: "/ˌkriːeɪˈtɪvəti/", translation: "sức sáng tạo" },
+                { word: "daily routine", pronounce: "/ˈdeɪli ruːˈtiːn/", translation: "thói quen hàng ngày" },
+                { word: "desire", pronounce: "/dɪˈzaɪə(r)/", translation: "khao khát, mong muốn" },
+                { word: "disappointment", pronounce: "/ˌdɪsəˈpɔɪntmənt/", translation: "sự thất vọng" },
+                { word: "experience", pronounce: "/ɪkˈspɪəriəns/", translation: "trải nghiệm, kinh nghiệm" },
+                { word: "fulfillment", pronounce: "/fʊlˈfɪlmənt/", translation: "sự mãn nguyện, hoàn thành" },
+                { word: "goal", pronounce: "/ɡəʊl/", translation: "mục tiêu" },
+                { word: "hobby", pronounce: "/ˈhɒbi/", translation: "sở thích" },
+                { word: "insight", pronounce: "/ˈɪnsaɪt/", translation: "sự thấu hiểu, cái nhìn sâu sắc" },
+                { word: "leisure", pronounce: "/ˈleʒə(r)/", translation: "thời gian rảnh rỗi" },
+                { word: "lifestyle", pronounce: "/ˈlaɪfstaɪl/", translation: "lối sống" },
+                { word: "optimist", pronounce: "/ˈɒptɪmɪst/", translation: "người lạc quan" },
+                { word: "outlook", pronounce: "/ˈaʊtlʊk/", translation: "quan điểm, viễn cảnh" },
+                { word: "opportunity", pronounce: "/ˌɒpəˈtjuːnəti/", translation: "cơ hội" },
+                { word: "personality", pronounce: "/ˌpɜːsəˈnæləti/", translation: "nhân cách, tính cách" },
+                { word: "pessimist", pronounce: "/ˈpesɪmɪst/", translation: "người bi quan" },
+                { word: "priority", pronounce: "/praɪˈɒrəti/", translation: "sự ưu tiên" },
+                { word: "pressure", pronounce: "/ˈpreʃə(r)/", translation: "áp lực" },
+                { word: "realist", pronounce: "/ˈrɪəlɪst/", translation: "người thực tế" },
+                { word: "risk-taker", pronounce: "/ˈrɪsk ˈteɪkə(r)/", translation: "người thích mạo hiểm" },
+                { word: "self-expression", pronounce: "/ˌself ɪkˈspreʃn/", translation: "sự tự bày tỏ, thể hiện bản thân" },
+                { word: "sense", pronounce: "/sens/", translation: "giác quan, ý thức" },
+                // Adjectives
+                { word: "active", pronounce: "/ˈæktɪv/", translation: "tự lực, năng động" },
+                { word: "bored", pronounce: "/bɔːd/", translation: "chán nản" },
+                { word: "confused", pronounce: "/kənˈfjuːzd/", translation: "bối rối" },
+                { word: "dissatisfied", pronounce: "/ˌdɪsˈsætɪsfaɪd/", translation: "bất mãn, không hài lòng" },
+                { word: "intense", pronounce: "/ɪnˈtens/", translation: "mãnh liệt, cực kỳ" },
+                { word: "materialistic", pronounce: "/məˌtɪəriəˈlɪstɪk/", translation: "thực dụng, trọng vật chất" },
+                { word: "negative", pronounce: "/ˈneɡətɪv/", translation: "tiêu cực" },
+                { word: "outdoor", pronounce: "/ˈaʊtdɔː(r)/", translation: "ngoài trời" },
+                { word: "positive", pronounce: "/ˈpɒzətɪv/", translation: "tích cực" },
+                { word: "recreational", pronounce: "/ˌrekriˈeɪʃənl/", translation: "giải trí, tiêu khiển" },
+                { word: "successful", pronounce: "/səkˈsesfʊl/", translation: "thành công" },
+                // Verbs
+                { word: "achieve (a goal)", pronounce: "/əˈtʃiːv/", translation: "đạt được mục tiêu" },
+                { word: "appeal", pronounce: "/əˈpiːl/", translation: "thu hút, lôi cuốn" },
+                { word: "attract", pronounce: "/əˈtrækt/", translation: "thu hút" },
+                { word: "choose", pronounce: "/tʃuːz/", translation: "lựa chọn" },
+                { word: "express", pronounce: "/ɪkˈspres/", translation: "bày tỏ, thể hiện" },
+                { word: "enjoy", pronounce: "/ɪnˈdʒɔɪ/", translation: "thưởng thức, thích thú" },
+                { word: "fulfil", pronounce: "/fʊlˈfɪl/", translation: "hoàn thành, đáp ứng" },
+                { word: "improve", pronounce: "/ɪmˈpruːv/", translation: "cải thiện" },
+                { word: "motivate", pronounce: "/ˈməʊtɪveɪt/", translation: "thúc đẩy, tạo động lực" },
+                { word: "participate", pronounce: "/pɑːˈtɪsɪpeɪt/", translation: "tham gia" },
+                { word: "regret", pronounce: "/rɪˈɡret/", translation: "hối tiếc, ân hận" },
+                { word: "relax", pronounce: "/rɪˈlæks/", translation: "thư giãn" },
+                { word: "satisfy", pronounce: "/ˈsætɪsfaɪ/", translation: "làm hài lòng, thỏa mãn" },
+                // Verb Phrases
+                { word: "lead a happy life", pronounce: "[verb phrase]", translation: "sống một cuộc đời hạnh phúc" },
+                { word: "live life on the edge", pronounce: "[verb phrase]", translation: "sống một cuộc sống mạo hiểm" },
+                { word: "live life to the full", pronounce: "[verb phrase]", translation: "sống hết mình, trọn vẹn" },
+                { word: "make a choice", pronounce: "[verb phrase]", translation: "đưa ra lựa chọn" },
+                { word: "make a decision", pronounce: "[verb phrase]", translation: "đưa ra quyết định" },
+                { word: "make a living", pronounce: "[verb phrase]", translation: "kiếm sống" },
+                { word: "meet a need", pronounce: "[verb phrase]", translation: "đáp ứng một nhu cầu" },
+                { word: "miss (an opportunity)", pronounce: "[verb phrase]", translation: "bỏ lỡ cơ hội" },
+                { word: "play a role", pronounce: "[verb phrase]", translation: "đóng vai trò" },
+                { word: "put pressure on", pronounce: "[verb phrase]", translation: "đặt áp lực lên" },
+                { word: "set (a goal)", pronounce: "[verb phrase]", translation: "đặt ra mục tiêu" },
+                { word: "take part (in)", pronounce: "[verb phrase]", translation: "tham gia vào" },
+                { word: "work hard for a living", pronounce: "[verb phrase]", translation: "làm việc chăm chỉ kiếm sống" },
+                // Phrases with life or living
+                { word: "all walks of life", pronounce: "[phrase]", translation: "mọi tầng lớp xã hội" },
+                { word: "cost of living", pronounce: "[phrase]", translation: "chi phí sinh hoạt" },
+                { word: "lifelong ambition", pronounce: "[phrase]", translation: "hoài bão cả đời" },
+                { word: "living expenses", pronounce: "[phrase]", translation: "chi phí trang trải cuộc sống" },
+                { word: "once in a lifetime opportunity", pronounce: "[phrase]", translation: "cơ hội chỉ có một lần trong đời" },
+                { word: "standard of living", pronounce: "[phrase]", translation: "mức sống, tiêu chuẩn sống" },
+                { word: "way of life", pronounce: "[phrase]", translation: "cách sống, lối sống" }
+            ],
+            unit5: [
+                // Nouns
+                { word: "assignment", pronounce: "/əˈsaɪnmənt/", translation: "bài tập, nhiệm vụ" },
+                { word: "college", pronounce: "/ˈkɒlɪdʒ/", translation: "trường đại học, cao đẳng" },
+                { word: "controversy", pronounce: "/kənˈtrɒvəsi/", translation: "sự tranh cãi" },
+                { word: "curriculum", pronounce: "/kəˈrɪkjələm/", translation: "chương trình học" },
+                { word: "dissertation", pronounce: "/ˌdɪsəˈteɪʃn/", translation: "luận văn tốt nghiệp" },
+                { word: "education", pronounce: "/ˌedʒuˈkeɪʃn/", translation: "sự giáo dục" },
+                { word: "exam", pronounce: "/ɪɡˈzæm/", translation: "kỳ thi" },
+                { word: "field (of study)", pronounce: "/fiːld ɒv ˈstʌdi/", translation: "lĩnh vực học tập" },
+                { word: "findings", pronounce: "/ˈfaɪndɪŋz/", translation: "kết quả nghiên cứu" },
+                { word: "funding", pronounce: "/ˈfʌndɪŋ/", translation: "nguồn trợ cấp, tài trợ" },
+                { word: "grade", pronounce: "/ɡreɪd/", translation: "điểm số, cấp lớp" },
+                { word: "graduation", pronounce: "/ˌɡrædʒuˈeɪʃn/", translation: "lễ tốt nghiệp" },
+                { word: "grant", pronounce: "/ɡrɑːnt/", translation: "khoản hỗ trợ tài chính, trợ cấp" },
+                { word: "high school", pronounce: "/haɪ skuːl/", translation: "trường trung học phổ thông" },
+                { word: "homework", pronounce: "/ˈhəʊmwɜːk/", translation: "bài tập về nhà" },
+                { word: "junior school", pronounce: "/ˈdʒuːniə skuːl/", translation: "trường trung học cơ sở cấp dưới" },
+                { word: "kindergarten", pronounce: "/ˈkɪndəˌɡɑːtn/", translation: "trường mẫu giáo" },
+                { word: "learning disorder", pronounce: "/ˈlɜːnɪŋ dɪsˈɔːdə(r)/", translation: "rối loạn học tập" },
+                { word: "lecturer", pronounce: "/ˈlektʃərə(r)/", translation: "giảng viên đại học" },
+                { word: "library", pronounce: "/ˈlaɪbrəri/", translation: "thư viện" },
+                { word: "limits", pronounce: "/ˈlɪmɪts/", translation: "giới hạn" },
+                { word: "Masters", pronounce: "/ˈmɑːstəz/", translation: "bằng Thạc sỹ" },
+                { word: "nursery", pronounce: "/ˈnɜːsəri/", translation: "nhà trẻ" },
+                { word: "PhD", pronounce: "/ˌpiː eɪtʃ ˈdiː/", translation: "bằng Tiến sỹ" },
+                { word: "primary school", pronounce: "/ˈpraɪməri skuːl/", translation: "trường tiểu học" },
+                { word: "program", pronounce: "/ˈprəʊɡræm/", translation: "chương trình hành động" },
+                { word: "project", pronounce: "/ˈprɒdʒekt/", translation: "dự án, đề án" },
+                { word: "research", pronounce: "/rɪˈsɜːtʃ/", translation: "nghiên cứu khoa học" },
+                { word: "resources", pronounce: "/rɪˈsɔːsɪz/", translation: "tài nguyên, tài liệu học tập" },
+                { word: "results", pronounce: "/rɪˈzʌlts/", translation: "kết quả chung cuộc" },
+                { word: "scholarship", pronounce: "/ˈskɒləʃɪp/", translation: "học bổng" },
+                { word: "scope", pronounce: "/skəʊp/", translation: "phạm vi nghiên cứu" },
+                { word: "secondary school", pronounce: "/ˈsekəndri skuːl/", translation: "trường trung học" },
+                { word: "sources", pronounce: "/ˈsɔːsɪz/", translation: "nguồn thông tin, nguồn trích dẫn" },
+                { word: "syllabus", pronounce: "/ˈsɪləbəs/", translation: "đề cương chương trình" },
+                { word: "task", pronounce: "/tɑːsk/", translation: "nhiệm vụ" },
+                { word: "theory", pronounce: "/ˈθɪəri/", translation: "học thuyết, lý thuyết" },
+                { word: "thesis", pronounce: "/ˈθiːsɪs/", translation: "luận án tốt nghiệp" },
+                { word: "tutor", pronounce: "/ˈtjuːtə(r)/", translation: "gia sư, người dạy kèm" },
+                { word: "topic", pronounce: "/ˈtɒpɪk/", translation: "chủ đề, đề tài" },
+                { word: "university", pronounce: "/ˌjuːnɪˈvɜːsəti/", translation: "trường đại học" },
+                // Adjectives
+                { word: "academic", pronounce: "/ˌækəˈdemɪk/", translation: "thuộc học thuật" },
+                { word: "eligible", pronounce: "/ˈelɪdʒəbl/", translation: "đủ tư cách, hợp lệ" },
+                { word: "mixed", pronounce: "/mɪkst/", translation: "nam nữ học chung, hỗn hợp" },
+                { word: "postgraduate", pronounce: "/ˌpəʊstˈɡrædʒuət/", translation: "học viên sau đại học" },
+                { word: "relevant", pronounce: "/ˈreləvənt/", translation: "liên quan, thích đáng" },
+                { word: "senior", pronounce: "/ˈsiːniə(r)/", translation: "sinh viên năm cuối, bậc cao" },
+                { word: "single-sex", pronounce: "/ˌsɪŋɡl ˈseks/", translation: "trường nam sinh hoặc nữ sinh" },
+                { word: "studious", pronounce: "/ˈstjuːdiəs/", translation: "chăm chỉ, hiếu học" },
+                { word: "work-related", pronounce: "/wɜːk rɪˈleɪtɪd/", translation: "liên quan đến công việc" },
+                // Verbs
+                { word: "adopt (an approach)", pronounce: "/aˈdɒpt/", translation: "áp dụng phương pháp tiếp cận" },
+                { word: "analyse", pronounce: "/ˈænəlaɪz/", translation: "phân tích" },
+                { word: "conduct", pronounce: "/kənˈdʌkt/", translation: "tiến hành, thực hiện" },
+                { word: "concentrate", pronounce: "/ˈkɒnsntreɪt/", translation: "tập trung trí lực" },
+                { word: "consider", pronounce: "/kənˈsɪdə(r)/", translation: "cân nhắc, xem xét" },
+                { word: "find out", pronounce: "/faɪnd aʊt/", translation: "tìm hiểu ra, phát hiện" },
+                { word: "graduate", pronounce: "/ˈɡrædʒuət/", translation: "tốt nghiệp" },
+                { word: "learn (about)", pronounce: "/lɜːn/", translation: "học hỏi về điều gì" },
+                { word: "organise", pronounce: "/ˈɔːɡənaɪz/", translation: "tổ chức, sắp đặt" },
+                { word: "overcome", pronounce: "/ˌəʊvəˈkʌm/", translation: "vượt qua thử thách" },
+                { word: "review", pronounce: "/rɪˈvjuː/", translation: "ôn tập, rà soát" },
+                { word: "revise", pronounce: "/rɪˈvaɪz/", translation: "hệ thống hóa kiến thức để thi" },
+                { word: "struggle", pronounce: "/ˈstrʌɡl/", translation: "đấu tranh, nỗ lực khó khăn" },
+                { word: "take (a course)", pronounce: "/teɪk/", translation: "tham gia khóa học" },
+                // Adverbs
+                { word: "relatively", pronounce: "/ˈrelətɪvli/", translation: "tương đối, vừa phải" }
+            ],
+            unit6: [
+                // Nouns
+                { word: "accuracy", pronounce: "/ˈækjərəsi/", translation: "độ chính xác" },
+                { word: "communication", pronounce: "/kəˌmjuːnɪˈkeɪʃn/", translation: "sự giao tiếp" },
+                { word: "concept", pronounce: "/ˈkɒnsept/", translation: "khái niệm" },
+                { word: "conjecture", pronounce: "/kənˈdʒektʃə(r)/", translation: "sự phỏng đoán" },
+                { word: "dialect", pronounce: "/ˈdaɪəlekt/", translation: "tiếng địa phương, phương ngữ" },
+                { word: "fluency", pronounce: "/ˈfluːənsi/", translation: "sự trôi chảy" },
+                { word: "gesture", pronounce: "/ˈdʒestʃə(r)/", translation: "cử chỉ, điệu bộ" },
+                { word: "hesitation", pronounce: "/ˌhezɪˈteɪʃn/", translation: "sự ngập ngừng" },
+                { word: "language", pronounce: "/ˈlæŋɡwɪdʒ/", translation: "ngôn ngữ" },
+                { word: "language barrier", pronounce: "/ˈlæŋɡwɪdʒ ˈbæriə(r)/", translation: "rào cản ngôn ngữ" },
+                { word: "linguist", pronounce: "/ˈlɪŋɡwɪst/", translation: "nhà ngôn ngữ học" },
+                { word: "linguistics", pronounce: "/lɪŋˈɡwɪstɪks/", translation: "ngôn ngữ học" },
+                { word: "means of communication", pronounce: "[noun phrase]", translation: "phương tiện giao tiếp" },
+                { word: "mother tongue", pronounce: "/ˈmʌðə tʌŋ/", translation: "tiếng mẹ đẻ" },
+                { word: "native speaker", pronounce: "/ˈneɪtɪv ˈspiːkə(r)/", translation: "người bản xứ" },
+                { word: "pronunciation", pronounce: "/prəˌnʌnsiˈeɪʃn/", translation: "sự phát âm" },
+                { word: "sign language", pronounce: "/ˈsaɪn ˈlæŋɡwɪdʒ/", translation: "ngôn ngữ ký hiệu" },
+                { word: "vocabulary", pronounce: "/vəˈkæbjələri/", translation: "từ vựng" },
+                // Adjectives
+                { word: "incoherent", pronounce: "/ˌɪnkəʊˈhɪərənt/", translation: "không mạch lạc, rời rạc" },
+                { word: "inherent", pronounce: "/ɪnˈhɪərənt/", translation: "vốn có, cố hữu" },
+                { word: "sophisticated", pronounce: "/səˈfɪstɪkeɪtɪd/", translation: "tinh vi, phức tạp" },
+                { word: "spontaneous", pronounce: "/spɒnˈteɪniəs/", translation: "tự phát, tự nhiên" },
+                // Verbs
+                { word: "clarify", pronounce: "/ˈklærəfaɪ/", translation: "làm rõ, làm sáng tỏ" },
+                { word: "communicate", pronounce: "/kəˈmjuːnɪkeɪt/", translation: "giao tiếp" },
+                { word: "comprehend", pronounce: "/ˌkɒmprɪˈhend/", translation: "hiểu sâu, lĩnh hội" },
+                { word: "conclude", pronounce: "/kənˈkluːd/", translation: "kết luận" },
+                { word: "confirm", pronounce: "/kənˈfɜːm/", translation: "xác nhận" },
+                { word: "converse", pronounce: "/kənˈvɜːs/", translation: "trò chuyện" },
+                { word: "define", pronounce: "/dɪˈfaɪ/", translation: "định nghĩa" },
+                { word: "demonstrate", pronounce: "/ˈdemənstreɪt/", translation: "chứng minh, biểu thị" },
+                { word: "distinguish", pronounce: "/dɪˈstɪŋɡwɪʃ/", translation: "phân biệt" },
+                { word: "emerge", pronounce: "/ɪˈmɜːdʒ/", translation: "xuất hiện, nổi lên" },
+                { word: "evolve", pronounce: "/ɪˈvɒlv/", translation: "tiến hóa, phát triển" },
+                { word: "explain", pronounce: "/ɪkˈspleɪn/", translation: "giải thích" },
+                { word: "express", pronounce: "/ɪkˈspres/", translation: "bày tỏ, thể hiện" },
+                { word: "gesture", pronounce: "/ˈdʒestʃə(r)/", translation: "làm cử chỉ" },
+                { word: "illustrate", pronounce: "/ˈɪləstreɪt/", translation: "minh họa" },
+                { word: "imply", pronounce: "/ɪmˈplaɪ/", translation: "ngụ ý" },
+                { word: "indicate", pronounce: "/ˈɪndɪkeɪt/", translation: "chỉ ra" },
+                { word: "pronounce", pronounce: "/prəˈnaʊns/", translation: "phát âm" },
+                { word: "recall", pronounce: "/rɪˈkɔːl/", translation: "nhớ lại" },
+                { word: "refer (to)", pronounce: "/rɪˈfɜː/", translation: "đề cập, tham chiếu" },
+                { word: "signify", pronounce: "/ˈsɪɡnɪfaɪ/", translation: "biểu thị, báo hiệu" },
+                { word: "state", pronounce: "/steɪt/", translation: "phát biểu, tuyên bố" },
+                { word: "stutter", pronounce: "/ˈstʌtə(r)/", translation: "nói lắp" },
+                { word: "suggest", pronounce: "/səˈdʒest/", translation: "đề nghị, gợi ý" },
+                { word: "translate", pronounce: "/trænzˈleɪt/", translation: "dịch thuật" },
+                // Idioms
+                { word: "there is something to be said for", pronounce: "[idiom]", translation: "có ưu điểm đáng ghi nhận" },
+                { word: "needless to say", pronounce: "[idiom]", translation: "rõ ràng là, không cần bàn cãi" },
+                { word: "have a say", pronounce: "[idiom]", translation: "có tiếng nói, quyền tham gia quyết định" },
+                { word: "when all is said and done", pronounce: "[idiom]", translation: "khi mọi sự đã ngã ngũ" },
+                { word: "having said that", pronounce: "[idiom]", translation: "nói đi cũng phải nói lại" },
+                { word: "to say the least", pronounce: "[idiom]", translation: "nói giảm nói tránh đến mức tối thiểu" },
+                { word: "you can say that again!", pronounce: "[idiom]", translation: "hoàn toàn đồng ý với điều đó!" },
+                { word: "that is to say", pronounce: "[idiom]", translation: "nghĩa là, cụ thể là" }
+            ]
+        };
+
+        // --- CƠ SỞ DỮ LIỆU ĐỀ THI 30 CÂU HOÀN THIỆN CHO MỖI UNIT ---
+        const quizQuestions = {
+            unit4: [
+                {
+                    id: "u4_q1",
+                    type: "mcq",
+                    question: "She always strives to achieve a healthy _______ between work and personal life.",
+                    options: ["A. balance", "B. routine", "C. attitude", "D. experience"],
+                    correct: "A. balance",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. balance (n): sự cân bằng.
+B. routine (n): thói quen hàng ngày.
+C. attitude (n): thái độ.
+D. experience (n): trải nghiệm.
+2. Dịch nghĩa toàn câu: "Cô ấy luôn cố gắng để đạt được một sự cân bằng lành mạnh giữa công việc và đời sống cá nhân."
+3. Tại sao chọn A? Cụm từ cố định 'achieve a balance' nghĩa là đạt được sự cân bằng.
+4. Các đáp án còn lại sai ngữ cảnh vì không kết hợp với 'achieve' để tạo ra ý nghĩa hợp lý cho câu.`
+                },
+                {
+                    id: "u4_q2",
+                    type: "mcq",
+                    question: "He is a true _______; he looks at the facts and does not hope for impossible outcomes.",
+                    options: ["A. optimist", "B. pessimist", "C. realist", "D. risk-taker"],
+                    correct: "C. realist",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. optimist (n): người lạc quan.
+B. pessimist (n): người bi quan.
+C. realist (n): người thực tế.
+D. risk-taker (n): người mạo hiểm.
+2. Dịch nghĩa toàn câu: "Anh ấy là một người thực tế thực thụ; anh ấy nhìn vào sự thật và không hy vọng vào những kết quả bất khả thi."
+3. Tại sao chọn C? Nhờ vế sau 'looks at the facts and does not hope for impossible outcomes' chỉ người thực tế.
+4. Các đáp án khác sai về nét nghĩa hành vi.`
+                },
+                {
+                    id: "u4_q3",
+                    type: "mcq",
+                    question: "Engaging in artistic activities can boost your _______ and cognitive skills.",
+                    options: ["A. disappointment", "B. creativity", "C. routine", "D. priority"],
+                    correct: "B. creativity",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. disappointment (n): sự thất vọng.
+B. creativity (n): sức sáng tạo.
+C. routine (n): thói quen.
+D. priority (n): sự ưu tiên.
+2. Dịch nghĩa toàn câu: "Tham gia vào các hoạt động nghệ thuật có thể thúc đẩy sức sáng tạo và kỹ năng nhận thức của bạn."
+3. Tại sao chọn B? 'Artistic activities' liên quan mật thiết đến 'creativity'.
+4. Các từ còn lại hoàn toàn lệch ngữ nghĩa.`
+                },
+                {
+                    id: "u4_q4",
+                    type: "mcq",
+                    question: "What is the SYNONYM of the word 'hobby'?",
+                    options: ["A. leisure", "B. pastime", "C. routine", "D. pressure"],
+                    correct: "B. pastime",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. leisure (n): thời gian rảnh rỗi.
+B. pastime (n): trò tiêu khiển, sở thích.
+C. routine (n): thói quen.
+D. pressure (n): áp lực.
+2. Dịch nghĩa toàn câu: "Từ đồng nghĩa của từ 'hobby' (sở thích) là gì?"
+3. Tại sao chọn B? Cả 'hobby' và 'pastime' đều chỉ một hoạt động yêu thích làm trong lúc rảnh rỗi.
+4. Các từ khác không đồng nghĩa trực tiếp.`
+                },
+                {
+                    id: "u4_q5",
+                    type: "mcq",
+                    question: "Find the OPPOSITE of the word 'optimist':",
+                    options: ["A. realist", "B. risk-taker", "C. pessimist", "D. activist"],
+                    correct: "C. pessimist",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. realist (n): người thực tế.
+B. risk-taker (n): người thích mạo hiểm.
+C. pessimist (n): người bi quan.
+D. activist (n): nhà hoạt động.
+2. Dịch nghĩa toàn câu: "Tìm từ TRÁI NGHĨA của từ 'optimist' (người lạc quan):"
+3. Tại sao chọn C? Người lạc quan nhìn mặt tốt, còn 'pessimist' là người luôn nhìn mặt xấu.
+4. Các lựa chọn khác không phải là từ trái nghĩa trực tiếp.`
+                },
+                {
+                    id: "u4_q6",
+                    type: "mcq",
+                    question: "She felt deeply _______ with her exam results, as she had expected an A.",
+                    options: ["A. bored", "B. confused", "C. active", "D. dissatisfied"],
+                    correct: "D. dissatisfied",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. bored (adj): chán nản.
+B. confused (adj): bối rối.
+C. active (adj): năng động.
+D. dissatisfied (adj): không hài lòng, bất mãn.
+2. Dịch nghĩa toàn câu: "Cô ấy cảm thấy vô cùng bất mãn với kết quả kiểm tra của mình, vì cô ấy đã kỳ vọng được điểm A."
+3. Tại sao chọn D? Không đạt điểm kỳ vọng dẫn tới trạng thái 'dissatisfied' (bất mãn).
+4. Các từ còn lại không mô tả chính xác cảm xúc không hài lòng về kết quả đạt được.`
+                },
+                {
+                    id: "u4_q7",
+                    type: "mcq",
+                    question: "My father wants to live life to the _______ by traveling around the world.",
+                    options: ["A. edge", "B. routine", "C. full", "D. limit"],
+                    correct: "C. full",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. edge (n): rìa, cạnh.
+B. routine (n): thói quen.
+C. full (adj/n): đầy đủ, trọn vẹn.
+D. limit (n): giới hạn.
+2. Dịch nghĩa toàn câu: "Bố tôi muốn sống cuộc sống một cách trọn vẹn nhất bằng cách đi du lịch vòng quanh thế giới."
+3. Tại sao chọn C? Thành ngữ 'live life to the full' có nghĩa là sống hết mình, trọn vẹn.
+4. Các từ còn lại không ghép đúng biểu thức.`
+                },
+                {
+                    id: "u4_q8",
+                    type: "mcq",
+                    question: "Which word has a different STRESS pattern? (Trọng âm)",
+                    options: ["A. acTIvity", "B. ATtitude", "C. COmpetition", "D. CREaTIVity"],
+                    correct: "B. ATtitude",
+                    explanation: `1. Phân tích trọng âm:
+A. ac-TI-vi-ty (trọng âm âm 2).
+B. AT-ti-tude (trọng âm âm 1).
+C. com-pe-TI-tion (trọng âm âm 3).
+D. cre-a-TI-vi-ty (trọng âm âm 4).
+2. Dịch nghĩa: Câu hỏi tìm từ có mẫu trọng âm khác biệt.
+3. Đáp án B chuẩn xác vì nhấn âm thứ nhất, khác các từ còn lại.`
+                },
+                {
+                    id: "u4_q9",
+                    type: "mcq",
+                    question: "In the sentence: 'She has an active lifestyle', what does 'active' mean?",
+                    options: ["A. Lazy and idle", "B. Involving a lot of physical movement", "C. Extremely confused", "D. Dissatisfied"],
+                    correct: "B. Involving a lot of physical movement",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. Lazy and idle: Lười biếng và nhàn rỗi.
+B. Involving a lot of physical movement: Bao gồm nhiều sự vận động thể chất.
+C. Extremely confused: Cực kỳ bối rối.
+D. Dissatisfied: Không hài lòng.
+2. Dịch nghĩa: Trong câu 'Cô ấy có lối sống năng động', 'active' nghĩa là gì?
+3. Chọn B vì 'active lifestyle' là lối sống năng động, nhiều vận động thể chất.`
+                },
+                {
+                    id: "u4_q10",
+                    type: "mcq",
+                    question: "They had to make a difficult _______ about whether to move to another city.",
+                    options: ["A. routine", "B. choice", "C. experience", "D. pressure"],
+                    correct: "B. choice",
+                    explanation: `1. Phân tích từ vựng 4 đáp án:
+A. routine (n): thói quen.
+B. choice (n): sự lựa chọn.
+C. experience (n): trải nghiệm.
+D. pressure (n): áp lực.
+2. Dịch nghĩa toàn câu: "Họ đã phải đưa ra một lựa chọn khó khăn về việc có nên chuyển sang thành phố khác sinh sống hay không."
+3. Tại sao chọn B? Cụm động từ 'make a choice' nghĩa là đưa ra lựa chọn.`
+                },
+                // Q11 - Q15: Gap Fill (interactive popups)
+                {
+                    id: "u4_q11",
+                    type: "gapfill",
+                    question: "We need to set a clear ______ to achieve success in this project.",
+                    placeholder: "______",
+                    options: ["goal", "hobby", "sense", "disappointment"],
+                    correct: "goal",
+                    explanation: `1. Phân tích 4 đáp án:
+- goal: mục tiêu
+- hobby: sở thích
+- sense: giác quan
+- disappointment: sự thất vọng
+2. Dịch câu: "Chúng ta cần đặt một mục tiêu rõ ràng để đạt được thành công trong dự án này."
+3. Tại sao chọn goal? Cụm 'set a goal' nghĩa là đặt mục tiêu.`
+                },
+                {
+                    id: "u4_q12",
+                    type: "gapfill",
+                    question: "His ______ towards work is highly professional; he is always punctual.",
+                    placeholder: "______",
+                    options: ["aspect", "attitude", "creativity", "leisure"],
+                    correct: "attitude",
+                    explanation: `1. Phân tích 4 đáp án:
+- aspect: khía cạnh
+- attitude: thái độ
+- creativity: sự sáng tạo
+- leisure: sự rảnh rỗi
+2. Dịch câu: "Thái độ của anh ấy đối với công việc rất chuyên nghiệp; anh ấy luôn đúng giờ."
+3. Tại sao chọn attitude? 'attitude towards work' là thái độ làm việc.`
+                },
+                {
+                    id: "u4_q13",
+                    type: "gapfill",
+                    question: "She wanted to express her ______ through painting and writing.",
+                    placeholder: "______",
+                    options: ["daily routine", "self-expression", "competition", "pressure"],
+                    correct: "self-expression",
+                    explanation: `1. Phân tích 4 đáp án:
+- daily routine: thói quen
+- self-expression: sự thể hiện bản thân
+- competition: sự cạnh tranh
+- pressure: áp lực
+2. Dịch câu: "Cô ấy muốn thể hiện bản thân của mình thông qua vẽ tranh và viết lách."
+3. Tại sao chọn self-expression? Đi với động từ 'express'.`
+                },
+                {
+                    id: "u4_q14",
+                    type: "gapfill",
+                    question: "Going to the spa is her favorite way to ______ after a long day.",
+                    placeholder: "______",
+                    options: ["bored", "relax", "dissatisfied", "confused"],
+                    correct: "relax",
+                    explanation: `1. Phân tích 4 đáp án:
+- bored: chán nản (adj)
+- relax: thư giãn (v)
+- dissatisfied: bất mãn (adj)
+- confused: bối rối (adj)
+2. Dịch câu: "Đi spa là cách yêu thích của cô ấy để thư giãn sau một ngày dài."
+3. Tại sao chọn relax? Ở đây cần một động từ nguyên thể sau 'to' chỉ hành động thư giãn.`
+                },
+                {
+                    id: "u4_q15",
+                    type: "gapfill",
+                    question: "Working under extreme ______ can lead to mental burnout.",
+                    placeholder: "______",
+                    options: ["experience", "fulfillment", "pressure", "lifestyle"],
+                    correct: "pressure",
+                    explanation: `1. Phân tích 4 đáp án:
+- experience: kinh nghiệm
+- fulfillment: sự mãn nguyện
+- pressure: áp lực
+- lifestyle: lối sống
+2. Dịch câu: "Làm việc dưới áp lực cực độ có thể dẫn đến suy nhược tinh thần."
+3. Tại sao chọn pressure? Cụm 'under pressure' nghĩa là dưới áp lực.`
+                },
+                // Q16 - Q20: Pronunciation / Stress
+                {
+                    id: "u4_q16",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: de<span class='red-underline'>s</span>ire, pea<span class='red-underline'>s</span>ant, les<span class='red-underline'>s</span>on, reali<span class='red-underline'>s</span>t",
+                    options: ["A. desire", "B. peasant", "C. lesson", "D. realist"],
+                    correct: "C. lesson",
+                    explanation: `1. Phân tích phát âm chữ 's':
+- de[z]ire (âm /z/)
+- pea[z]ant (âm /z/)
+- le[s]son (âm /s/)
+- reali[s]t (âm /s/ hoặc /z/ tùy giọng, nhưng 'lesson' chắc chắn phát âm rõ rệt là /s/).
+2. Dịch câu: "Chọn từ có phần gạch chân phát âm khác biệt."
+3. Đáp án C là chính xác nhất vì âm 'ss' trong lesson là /s/ không rung.`
+                },
+                {
+                    id: "u4_q17",
+                    type: "mcq",
+                    question: "Choose the word with different primary STRESS: <span class='red-underline'>ac</span>tivity, <span class='red-underline'>op</span>timist, <span class='red-underline'>pe</span>ssimist, <span class='red-underline'>re</span>alist",
+                    options: ["A. activity", "B. optimist", "C. pessimist", "D. realist"],
+                    correct: "A. activity",
+                    explanation: `1. Phân tích trọng âm chính:
+- ac-TI-vi-ty (nhấn âm 2)
+- OP-ti-mist (nhấn âm 1)
+- PES-si-mist (nhấn âm 1)
+- RE-al-ist (nhấn âm 1)
+2. Dịch câu: "Chọn từ có trọng âm chính khác biệt."
+3. Chọn A vì 'activity' nhấn âm 2, các từ còn lại nhấn âm 1.`
+                },
+                {
+                    id: "u4_q18",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: <span class='red-underline'>a</span>ttitude, <span class='red-underline'>a</span>spect, <span class='red-underline'>a</span>ctive, <span class='red-underline'>a</span>chieve",
+                    options: ["A. attitude", "B. aspect", "C. active", "D. achieve"],
+                    correct: "D. achieve",
+                    explanation: `1. Phân tích phát âm chữ 'a':
+- [æ]ttitude (âm /æ/)
+- [æ]spect (âm /æ/)
+- [æ]active (âm /æ/)
+- [ə]chieve (âm schwa /ə/)
+2. Dịch câu: "Chọn từ có âm 'a' phát âm khác."
+3. Chọn D vì 'achieve' phát âm âm đầu là /ə/ còn lại là /æ/.`
+                },
+                {
+                    id: "u4_q19",
+                    type: "mcq",
+                    question: "Choose the word with different primary STRESS: cre<span class='red-underline'>a</span>tivity, dis<span class='red-underline'>a</span>ppointment, op<span class='red-underline'>p</span>ortunity, per<span class='red-underline'>s</span>onality",
+                    options: ["A. creativity", "B. disappointment", "C. opportunity", "D. personality"],
+                    correct: "A. creativity",
+                    explanation: `1. Phân tích trọng âm:
+- cre-a-TI-vi-ty (trọng âm chính rơi vào âm thứ 4)
+- dis-ap-POINT-ment (trọng âm chính rơi vào âm thứ 3)
+- op-por-TU-ni-ty (trọng âm chính rơi vào âm thứ 3)
+- per-so-NA-li-ty (trọng âm chính rơi vào âm thứ 3)
+2. Chọn A vì 'creativity' có mẫu trọng âm khác biệt so với các từ còn lại.`
+                },
+                {
+                    id: "u4_q20",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: b<span class='red-underline'>o</span>red, c<span class='red-underline'>o</span>nfused, h<span class='red-underline'>o</span>bby, p<span class='red-underline'>o</span>sitive",
+                    options: ["A. bored", "B. confused", "C. hobby", "D. positive"],
+                    correct: "A. bored",
+                    explanation: `1. Phân tích phát âm nguyên âm 'o':
+- b[ɔː]red (âm /ɔː/ dài)
+- c[ə]nfused (âm schwa /ə/)
+- h[ɒ]bby (âm /ɒ/ ngắn)
+- p[ɒ]sitive (âm /ɒ/ ngắn)
+Tuy nhiên, xét về âm tròn môi sâu, 'bored' rõ ràng là âm o dài /ɔː/, khác biệt hoàn toàn với các âm ngắn hay âm lướt.
+2. Chọn A.`
+                },
+                // Q21 - Q25: Contextual Meaning & Synonyms/Antonyms
+                {
+                    id: "u4_q21",
+                    type: "mcq",
+                    question: "In the sentence: 'It was a once in a lifetime opportunity', what does 'once in a lifetime' mean?",
+                    options: ["A. Occurring very frequently", "B. Extremely rare and precious", "C. Boring and tedious", "D. High pressure"],
+                    correct: "B. Extremely rare and precious",
+                    explanation: `1. Phân tích từ vựng:
+A. Rất thường xuyên.
+B. Cực kỳ hiếm và quý giá.
+C. Nhàm chán tẻ nhạt.
+D. Áp lực cao.
+2. Dịch nghĩa: 'once in a lifetime' dịch là cơ hội một lần trong đời.
+3. Chọn B vì nó thể hiện tính chất cực hiếm và đáng trân quý.`
+                },
+                {
+                    id: "u4_q22",
+                    type: "mcq",
+                    question: "What is the opposite of 'lead a happy life'?",
+                    options: ["A. live life to the full", "B. suffer through a miserable life", "C. meet a need", "D. make a living"],
+                    correct: "B. suffer through a miserable life",
+                    explanation: `1. Phân tích nghĩa các phương án:
+A. Sống trọn vẹn.
+B. Chịu đựng một cuộc sống khổ sở.
+C. Đáp ứng một nhu cầu.
+D. Kiếm sống.
+2. Từ trái nghĩa với 'dẫn dắt một cuộc sống hạnh phúc' (lead a happy life) là 'chịu đựng cuộc sống khổ sở'.
+3. Chọn B.`
+                },
+                {
+                    id: "u4_q23",
+                    type: "mcq",
+                    question: "Choose the word close in meaning to 'leisure':",
+                    options: ["A. work", "B. free time", "C. routine", "D. competition"],
+                    correct: "B. free time",
+                    explanation: `1. Phân tích:
+A. Công việc.
+B. Thời gian rảnh.
+C. Thói quen.
+D. Sự cạnh tranh.
+2. 'Leisure' đồng nghĩa với 'free time'.
+3. Chọn B.`
+                },
+                {
+                    id: "u4_q24",
+                    type: "mcq",
+                    question: "She doesn't want to live on the edge. She prefers a safe daily ______.",
+                    options: ["A. goal", "B. routine", "C. risk-taker", "D. self-expression"],
+                    correct: "B. routine",
+                    explanation: `1. Phân tích:
+- routine (n): thói quen hàng ngày ổn định.
+2. Dịch: Cô ấy không thích sống bấp bênh nguy hiểm (live on the edge). Cô ấy thích một thói quen hàng ngày an toàn.
+3. Chọn B.`
+                },
+                {
+                    id: "u4_q25",
+                    type: "mcq",
+                    question: "We must adapt our plans to meet the ______ of the changing market.",
+                    options: ["A. disappointment", "B. needs", "C. hobbies", "D. aspects"],
+                    correct: "B. needs",
+                    explanation: `1. Phân tích:
+- 'meet the needs' là colocation quen thuộc nghĩa là đáp ứng nhu cầu.
+2. Dịch: Chúng ta phải điều chỉnh kế hoạch để đáp ứng các nhu cầu của thị trường đang thay đổi.
+3. Chọn B.`
+                },
+                // Q26 - Q28: Matching / Underline / Sorting transformed to interactive multi-choice
+                {
+                    id: "u4_q26",
+                    type: "mcq",
+                    question: "MATCHING: Connect 'lifelong' with its correct noun to form a textbook phrase.",
+                    options: ["A. lifelong ambition", "B. lifelong routine", "C. lifelong hobby", "D. lifelong disappointment"],
+                    correct: "A. lifelong ambition",
+                    explanation: `1. Phân tích cụm từ giáo trình:
+- 'lifelong ambition' nghĩa là hoài bão cả đời.
+2. Chọn A.`
+                },
+                {
+                    id: "u4_q27",
+                    type: "mcq",
+                    question: "BINARY CHOICE: Identify the grammatically correct sentence.",
+                    options: ["A. He plays an important role in our team.", "B. He makes an important role in our team.", "C. He does an important role in our team.", "D. He sets an important role in our team."],
+                    correct: "A. He plays an important role in our team.",
+                    explanation: `1. Cụm từ cố định 'play a role in' (đóng vai trò trong cái gì).
+2. Chọn A.`
+                },
+                {
+                    id: "u4_q28",
+                    type: "mcq",
+                    question: "Which of the following belongs to 'Adjectives' describing negative feelings?",
+                    options: ["A. active", "B. bored", "C. successful", "D. positive"],
+                    correct: "B. bored",
+                    explanation: `1. 'bored' (chán nản) chỉ cảm xúc tiêu cực.
+2. 'active', 'successful', 'positive' chỉ trạng thái tích cực.
+3. Chọn B.`
+                },
+                // Q29 & Q30: Sign / Phone message (using CSS graphics)
+                {
+                    id: "u4_q29",
+                    type: "sign",
+                    question: "Look at the sign below. What does it mean?",
+                    signHtml: `<div class="css-sign"><div class="css-sign-inner">NO<br>ADVENTURES<br>HERE</div></div>`,
+                    options: ["A. Safe zone: No risk-taking activities allowed", "B. Adventure park entrance", "C. Only realists can pass", "D. Play area for children"],
+                    correct: "A. Safe zone: No risk-taking activities allowed",
+                    explanation: `1. Phân tích biển báo CSS: Biển báo cấm các hoạt động mạo hiểm (NO ADVENTURES HERE).
+2. Chọn A tương ứng với việc cấm 'risk-taking activities'.`
+                },
+                {
+                    id: "u4_q30",
+                    type: "phone",
+                    question: "Read the phone conversation below. What is the sender's main concern?",
+                    phoneHtml: `<div class="phone-mockup">
+                        <div class="phone-bubble sender">I am so stressed about my daily routine. I have zero leisure time!</div>
+                        <div class="phone-bubble">You need to achieve a better work-life balance!</div>
+                    </div>`,
+                    options: ["A. Having too much leisure time", "B. Lacking work-life balance and free time", "C. Becoming an optimist", "D. Changing hobbies"],
+                    correct: "B. Lacking work-life balance and free time",
+                    explanation: `1. Phân tích tin nhắn: Người gửi than phiền bị căng thẳng vì thói quen hàng ngày và không có thời gian rảnh (zero leisure time).
+2. Chọn B.`
+                }
+            ],
+            unit5: [
+                {
+                    id: "u5_q1",
+                    type: "mcq",
+                    question: "The university students are busy working on their final year _______.",
+                    options: ["A. kindergarten", "B. dissertation", "C. nursery", "D. grant"],
+                    correct: "B. dissertation",
+                    explanation: `1. Phân tích từ vựng:
+A. kindergarten (n): trường mẫu giáo.
+B. dissertation (n): luận văn tốt nghiệp.
+C. nursery (n): nhà trẻ.
+D. grant (n): tiền trợ cấp.
+2. Dịch: Các sinh viên đại học đang bận rộn làm bài luận văn năm cuối của họ.
+3. Chọn B vì 'dissertation' phù hợp nhất với sinh viên năm cuối.`
+                },
+                {
+                    id: "u5_q2",
+                    type: "mcq",
+                    question: "He received a generous academic _______ to study abroad in the UK.",
+                    options: ["A. limit", "B. curriculum", "C. scholarship", "D. homework"],
+                    correct: "C. scholarship",
+                    explanation: `1. Phân tích:
+- scholarship (n): học bổng để đi học nước ngoài.
+2. Dịch: Anh ấy đã nhận được một học bổng học tập hào phóng để đi du học tại Anh.
+3. Chọn C.`
+                },
+                {
+                    id: "u5_q3",
+                    type: "mcq",
+                    question: "Our school _______ includes subjects like advanced mathematics and computer science.",
+                    options: ["A. curriculum", "B. nursery", "C. findings", "D. controversy"],
+                    correct: "A. curriculum",
+                    explanation: `1. Phân tích:
+- curriculum (n): chương trình giảng dạy của nhà trường.
+2. Dịch: Chương trình học của trường chúng tôi bao gồm các môn học như toán nâng cao và khoa học máy tính.
+3. Chọn A.`
+                },
+                {
+                    id: "u5_q4",
+                    type: "mcq",
+                    question: "What is the SYNONYM of 'assignment'?",
+                    options: ["A. graduation", "B. task", "C. college", "D. resource"],
+                    correct: "B. task",
+                    explanation: `1. Phân tích:
+- assignment (n): nhiệm vụ giao cho học sinh học tập, đồng nghĩa với 'task' (nhiệm vụ, công việc).
+2. Chọn B.`
+                },
+                {
+                    id: "u5_q5",
+                    type: "mcq",
+                    question: "Which of the following is the OPPOSITE of 'senior' (students)?",
+                    options: ["A. junior", "B. postgraduate", "C. lecturer", "D. studious"],
+                    correct: "A. junior",
+                    explanation: `1. Phân tích:
+- senior: học sinh năm cuối, có thâm niên lớn hơn, trái nghĩa với 'junior' (năm dưới/ít tuổi hơn).
+2. Chọn A.`
+                },
+                {
+                    id: "u5_q6",
+                    type: "mcq",
+                    question: "The committee has published their latest _______ regarding the learning disorder.",
+                    options: ["A. sources", "B. results", "C. findings", "D. syllabuses"],
+                    correct: "C. findings",
+                    explanation: `1. Phân tích:
+- findings (n. plural): kết quả phát hiện, nghiên cứu khoa học.
+2. Dịch: Ủy ban đã công bố những phát hiện/kết quả nghiên cứu mới nhất của họ về chứng rối loạn học tập.
+3. Chọn C.`
+                },
+                {
+                    id: "u5_q7",
+                    type: "mcq",
+                    question: "She is highly _______; she spends hours in the library reading academic journals.",
+                    options: ["A. mixed", "B. work-related", "C. studious", "D. nursery"],
+                    correct: "C. studious",
+                    explanation: `1. Phân tích:
+- studious (adj): chăm học, ham học.
+2. Dịch: Cô ấy rất chăm học; cô ấy dành hàng giờ trong thư viện đọc các tạp chí học thuật.
+3. Chọn C.`
+                },
+                {
+                    id: "u5_q8",
+                    type: "mcq",
+                    question: "Which word has a different STRESS pattern?",
+                    options: ["A. conTROversy", "B. curRIculum", "C. eduCAtion", "D. uniVERsity"],
+                    correct: "C. eduCAtion",
+                    explanation: `1. Phân tích trọng âm:
+- con-TRO-ver-sy (trọng âm âm 2)
+- cur-RI-cu-lum (trọng âm âm 2)
+- e-du-CA-tion (trọng âm âm 3)
+- u-ni-VER-si-ty (trọng âm âm 3)
+Xét tính chất đối lập cơ bản trong kỳ thi phổ thông, 'education' nổi bật ở âm 3.
+2. Chọn C.`
+                },
+                {
+                    id: "u5_q9",
+                    type: "mcq",
+                    question: "In the context of universities, what does 'grant' mean?",
+                    options: ["A. An official penalty", "B. A sum of money given by an organization for a specific purpose", "C. A final exam grade", "D. A school curriculum"],
+                    correct: "B. A sum of money given by an organization for a specific purpose",
+                    explanation: `1. Phân tích từ vựng: 'grant' là tiền trợ cấp hoặc khoản tài trợ phi lợi nhuận cho nghiên cứu/học tập.
+2. Chọn B.`
+                },
+                {
+                    id: "u5_q10",
+                    type: "mcq",
+                    question: "Professor David is a senior _______ in the physics department.",
+                    options: ["A. kindergarten", "B. lecturer", "C. homework", "D. project"],
+                    correct: "B. lecturer",
+                    explanation: `1. Phân tích:
+- lecturer (n): giảng viên đại học.
+2. Dịch: Giáo sư David là giảng viên cấp cao trong khoa vật lý.
+3. Chọn B.`
+                },
+                {
+                    id: "u5_q11",
+                    type: "gapfill",
+                    question: "Children attend ______ before starting primary school.",
+                    placeholder: "______",
+                    options: ["kindergarten", "university", "PhD", "curriculum"],
+                    correct: "kindergarten",
+                    explanation: `1. Phân tích: Trẻ em đi học mẫu giáo (kindergarten) trước khi vào tiểu học.
+2. Chọn 'kindergarten'.`
+                },
+                {
+                    id: "u5_q12",
+                    type: "gapfill",
+                    question: "You need to submit your weekly ______ by Friday midnight.",
+                    placeholder: "______",
+                    options: ["assignment", "graduation", "scholarship", "findings"],
+                    correct: "assignment",
+                    explanation: `1. Phân tích: Cần nộp bài tập về nhà/nhiệm vụ (assignment) trước nửa đêm thứ Sáu.
+2. Chọn 'assignment'.`
+                },
+                {
+                    id: "u5_q13",
+                    type: "gapfill",
+                    question: "He is doing scientific ______ to discover a cure for the illness.",
+                    placeholder: "______",
+                    options: ["research", "kindergarten", "grant", "syllabus"],
+                    correct: "research",
+                    explanation: `1. Phân tích: 'doing research' là thực hiện nghiên cứu khoa học.
+2. Chọn 'research'.`
+                },
+                {
+                    id: "u5_q14",
+                    type: "gapfill",
+                    question: "She had to ______ hard to pass the advanced calculus course.",
+                    placeholder: "______",
+                    options: ["struggle", "graduate", "revise", "conduct"],
+                    correct: "struggle",
+                    explanation: `1. Phân tích: 'struggle hard' nghĩa là nỗ lực/vật lộn gian khổ để vượt qua môn học.
+2. Chọn 'struggle'.`
+                },
+                {
+                    id: "u5_q15",
+                    type: "gapfill",
+                    question: "The ______ of study he chose was civil engineering.",
+                    placeholder: "______",
+                    options: ["field", "limits", "grade", "source"],
+                    correct: "field",
+                    explanation: `1. Phân tích: Cụm 'field of study' nghĩa là lĩnh vực học tập.
+2. Chọn 'field'.`
+                },
+                {
+                    id: "u5_q16",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: colleg<span class='red-underline'>e</span>, graduat<span class='red-underline'>e</span>, nursery, l<span class='red-underline'>e</span>cturer",
+                    options: ["A. college", "B. graduate", "C. nursery", "D. lecturer"],
+                    correct: "C. nursery",
+                    explanation: `1. Phân tích âm của chữ 'e':
+- coll[e]ge (âm /ɪ/ hoặc /e/)
+- gradu[a]te (âm /eɪ/ hoặc /ə/)
+- nurs[e]ry (âm lướt nhẹ không phát âm hoặc schwa /ə/)
+- l[e]cturer (âm /e/ rõ rệt).
+Xét sự khác biệt lớn về cấu trúc phát âm nguyên âm 'e'/'er' thì 'nursery' có âm 'e' biến thành âm /ɜː/ cùng 'r'.
+2. Chọn C.`
+                },
+                {
+                    id: "u5_q17",
+                    type: "mcq",
+                    question: "Choose the word with different primary STRESS: <span class='red-underline'>a</span>ssignment, <span class='red-underline'>e</span>ducation, <span class='red-underline'>g</span>raduation, <span class='red-underline'>u</span>niversity",
+                    options: ["A. assignment", "B. education", "C. graduation", "D. university"],
+                    correct: "A. assignment",
+                    explanation: `1. Phân tích trọng âm:
+- as-SIGN-ment (âm 2)
+- ed-u-CA-tion (âm 3)
+- grad-u-A-tion (âm 3)
+- u-ni-VER-si-ty (âm 3).
+2. Chọn A vì 'assignment' nhấn âm 2, các từ khác nhấn âm 3.`
+                },
+                {
+                    id: "u5_q18",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: gr<span class='red-underline'>a</span>nt, gr<span class='red-underline'>a</span>duation, ex<span class='red-underline'>a</span>m, c<span class='red-underline'>a</span>mpus",
+                    options: ["A. grant", "B. graduation", "C. exam", "D. campus"],
+                    correct: "A. grant",
+                    explanation: `1. Phân tích phát âm 'a':
+- gr[ɑː]nt (âm /ɑː/ dài ở giọng Anh-Anh)
+- gr[æ]duation (âm /æ/)
+- ex[æ]m (âm /æ/)
+- c[æ]mpus (âm /æ/).
+2. Chọn A vì 'grant' phát âm âm /ɑː/.`
+                },
+                {
+                    id: "u5_q19",
+                    type: "mcq",
+                    question: "Choose the word with different primary STRESS: <span class='red-underline'>c</span>urriculum, <span class='red-underline'>d</span>issertation, <span class='red-underline'>p</span>ostgraduate, <span class='red-underline'>s</span>cholarship",
+                    options: ["A. curriculum", "B. dissertation", "C. postgraduate", "D. scholarship"],
+                    correct: "A. curriculum",
+                    explanation: `1. Phân tích trọng âm:
+- cur-RI-cu-lum (âm 2)
+- dis-ser-TA-tion (âm 3)
+- post-GRAD-u-ate (âm 2 hoặc nhấn phụ âm 1)
+- SCHO-lar-ship (âm 1).
+Ở đây, 'curriculum' nổi trội là âm 2 rõ rệt.
+2. Chọn A.`
+                },
+                {
+                    id: "u5_q20",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: th<span class='red-underline'>e</span>sis, th<span class='red-underline'>e</span>ory, l<span class='red-underline'>e</span>arn, r<span class='red-underline'>e</span>search",
+                    options: ["A. thesis", "B. theory", "C. learn", "D. research"],
+                    correct: "C. learn",
+                    explanation: `1. Phân tích nguyên âm:
+- th[iː]sis
+- th[ɪə]ry
+- l[ɜː]rn (âm /ɜː/)
+- r[ɪ]search hoặc r[iː]search.
+'Learn' phát âm âm /ɜː/ rõ rệt.
+2. Chọn C.`
+                },
+                {
+                    id: "u5_q21",
+                    type: "mcq",
+                    question: "What is the synonym of 'conduct an experiment'?",
+                    options: ["A. carry out", "B. avoid", "C. fail", "D. ignore"],
+                    correct: "A. carry out",
+                    explanation: `1. Phân tích: 'conduct' đồng nghĩa với 'carry out' (thực hiện).
+2. Chọn A.`
+                },
+                {
+                    id: "u5_q22",
+                    type: "mcq",
+                    question: "What does 'eligible' mean in 'eligible for a scholarship'?",
+                    options: ["A. Too old to apply", "B. Having the right to do or obtain something", "C. Failing all examinations", "D. Living in a nursery"],
+                    correct: "B. Having the right to do or obtain something",
+                    explanation: `1. Phân tích: 'eligible' nghĩa là đủ tư cách, đủ điều kiện để nhận cái gì.
+2. Chọn B.`
+                },
+                {
+                    id: "u5_q23",
+                    type: "mcq",
+                    question: "Identify the antonym of 'studious':",
+                    options: ["A. academic", "B. lazy", "C. diligent", "D. smart"],
+                    correct: "B. lazy",
+                    explanation: `1. 'studious' (chăm học) trái nghĩa với 'lazy' (lười biếng).
+2. Chọn B.`
+                },
+                {
+                    id: "u5_q24",
+                    type: "mcq",
+                    question: "She spent weeks to ______ for her final high school exams.",
+                    options: ["A. revise", "B. adopt", "C. conduct", "D. nursery"],
+                    correct: "A. revise",
+                    explanation: `1. 'revise' nghĩa là ôn tập bài học cho kỳ thi.
+2. Chọn A.`
+                },
+                {
+                    id: "u5_q25",
+                    type: "mcq",
+                    question: "The professor asked us to analyse the ______ of our survey.",
+                    options: ["A. dissertation", "B. results", "C. kindergarten", "D. funding"],
+                    correct: "B. results",
+                    explanation: `1. 'analyse results' là phân tích kết quả cuộc khảo sát.
+2. Chọn B.`
+                },
+                {
+                    id: "u5_q26",
+                    type: "mcq",
+                    question: "MATCHING: Connect 'curriculum' with its proper adjective to describe the mandatory plan.",
+                    options: ["A. national curriculum", "B. single-sex curriculum", "C. postgraduate curriculum", "D. studious curriculum"],
+                    correct: "A. national curriculum",
+                    explanation: `1. 'national curriculum' là chương trình học quốc gia.
+2. Chọn A.`
+                },
+                {
+                    id: "u5_q27",
+                    type: "mcq",
+                    question: "BINARY CHOICE: Select the correct verb collocation.",
+                    options: ["A. take a course", "B. make a course", "C. play a course", "D. do an exam course"],
+                    correct: "A. take a course",
+                    explanation: `1. 'take a course' nghĩa là đăng ký học một khóa học.
+2. Chọn A.`
+                },
+                {
+                    id: "u5_q28",
+                    type: "mcq",
+                    question: "Which of these is a postgraduate degree?",
+                    options: ["A. High school diploma", "B. Primary certificate", "C. Masters or PhD", "D. Kindergarten pass"],
+                    correct: "C. Masters or PhD",
+                    explanation: `1. 'Masters' (Thạc sỹ) và 'PhD' (Tiến sỹ) là các cấp học sau đại học (postgraduate).
+2. Chọn C.`
+                },
+                {
+                    id: "u5_q29",
+                    type: "sign",
+                    question: "Look at the sign. What does it restrict?",
+                    signHtml: `<div class="css-sign"><div class="css-sign-inner">SILENCE<br>EXAM<br>IN PROGRESS</div></div>`,
+                    options: ["A. Talking and making noise", "B. Writing with pens", "C. Studying in groups", "D. Eating snacks"],
+                    correct: "A. Talking and making noise",
+                    explanation: `1. Biển báo yêu cầu giữ im lặng vì có kỳ thi đang diễn ra.
+2. Chọn A.`
+                },
+                {
+                    id: "u5_q30",
+                    type: "phone",
+                    question: "Read the chat below. What is the student asking for?",
+                    phoneHtml: `<div class="phone-mockup">
+                        <div class="phone-bubble sender">Did you find any reliable sources for our history assignment?</div>
+                        <div class="phone-bubble">Yes, I got three academic journals from the university library!</div>
+                    </div>`,
+                    options: ["A. A scholarship grant", "B. Reference sources for an assignment", "C. A location for kindergarten", "D. Exam dates"],
+                    correct: "B. Reference sources for an assignment",
+                    explanation: `1. Tin nhắn hỏi về nguồn tài liệu đáng tin cậy (reliable sources) cho bài tập lịch sử.
+2. Chọn B.`
+                }
+            ],
+            unit6: [
+                {
+                    id: "u6_q1",
+                    type: "mcq",
+                    question: "To speak a language with total _______ means you can speak smoothly and easily without hesitation.",
+                    options: ["A. accuracy", "B. fluency", "C. barrier", "D. dialect"],
+                    correct: "B. fluency",
+                    explanation: `1. Phân tích:
+A. accuracy (n): độ chính xác.
+B. fluency (n): độ trôi chảy.
+C. barrier (n): rào cản.
+D. dialect (n): phương ngữ.
+2. Dịch: Nói một ngôn ngữ trôi chảy có nghĩa là bạn có thể nói mượt mà, dễ dàng không vấp váp.
+3. Chọn B.`
+                },
+                {
+                    id: "u6_q2",
+                    type: "mcq",
+                    question: "A _______ is a scientist who studies languages and their structures.",
+                    options: ["A. native speaker", "B. linguist", "C. mother tongue", "D. gesture"],
+                    correct: "B. linguist",
+                    explanation: `1. Phân tích:
+- linguist (n): nhà ngôn ngữ học.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q3",
+                    type: "mcq",
+                    question: "His speech was completely _______; nobody could understand what he was trying to say.",
+                    options: ["A. sophisticated", "B. spontaneous", "C. incoherent", "D. inherent"],
+                    correct: "C. incoherent",
+                    explanation: `1. Phân tích:
+- incoherent (adj): không mạch lạc, lộn xộn.
+2. Dịch: Bài phát biểu của anh ấy hoàn toàn không mạch lạc; không ai có thể hiểu anh ấy đang muốn nói gì.
+3. Chọn C.`
+                },
+                {
+                    id: "u6_q4",
+                    type: "mcq",
+                    question: "What is the SYNONYM of 'clarify'?",
+                    options: ["A. confuse", "B. explain clearly", "C. stutter", "D. translate"],
+                    correct: "B. explain clearly",
+                    explanation: `1. Phân tích: 'clarify' nghĩa là làm rõ, đồng nghĩa với 'explain clearly'.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q5",
+                    type: "mcq",
+                    question: "What is the OPPOSITE of 'spontaneous' (speech)?",
+                    options: ["A. natural", "B. planned", "C. incoherent", "D. sophisticated"],
+                    correct: "B. planned",
+                    explanation: `1. Phân tích: 'spontaneous' (tự phát, tự nhiên), trái nghĩa với 'planned' (được lên kế hoạch sẵn).
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q6",
+                    type: "mcq",
+                    question: "We had a long discussion to _______ our final business goals.",
+                    options: ["A. stutter", "B. clarify", "C. emerge", "D. converse"],
+                    correct: "B. clarify",
+                    explanation: `1. Phân tích: 'clarify goals' là làm rõ các mục tiêu.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q7",
+                    type: "mcq",
+                    question: "Because of the _______, tourists found it very hard to order food in the local village.",
+                    options: ["A. accuracy", "B. language barrier", "C. native speaker", "D. sign language"],
+                    correct: "B. language barrier",
+                    explanation: `1. Phân tích: 'language barrier' là rào cản ngôn ngữ khiến mọi người khó giao tiếp.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q8",
+                    type: "mcq",
+                    question: "Which word has a different STRESS pattern?",
+                    options: ["A. PROnunciation", "B. comMUnicate", "C. sophISticated", "D. linGUYStics"],
+                    correct: "A. PROnunciation",
+                    explanation: `1. Phân tích trọng âm:
+- pro-nun-ci-A-tion (âm 5)
+- com-MU-ni-cate (âm 2)
+- so-PHIS-ti-ca-ted (âm 2)
+- lin-GUIS-tics (âm 2).
+2. Chọn A vì 'pronunciation' nhấn âm 5 (hoặc âm 4 tùy từ điển phát âm nhưng chắc chắn khác biệt với âm 2).`
+                },
+                {
+                    id: "u6_q9",
+                    type: "mcq",
+                    question: "In the idiom: 'You can say that again!', what does it mean?",
+                    options: ["A. Please repeat your sentence.", "B. I totally agree with you.", "C. You are speaking too loudly.", "D. Your pronunciation is wrong."],
+                    correct: "B. I totally agree with you.",
+                    explanation: `1. 'You can say that again!' là thành ngữ dùng để thể hiện sự hoàn toàn đồng tình với ý kiến của người đối diện.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q10",
+                    type: "mcq",
+                    question: "Deaf people often use _______ to communicate with each other.",
+                    options: ["A. mother tongue", "B. sign language", "C. pronunciation", "D. accuracy"],
+                    correct: "B. sign language",
+                    explanation: `1. Người khiếm thính dùng ngôn ngữ ký hiệu (sign language) để giao tiếp.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q11",
+                    type: "gapfill",
+                    question: "She can speak English with high ______ and no grammatical errors.",
+                    placeholder: "______",
+                    options: ["accuracy", "hesitation", "barrier", "dialect"],
+                    correct: "accuracy",
+                    explanation: `1. Phân tích: Nói tiếng Anh với độ chính xác cao (accuracy) và không mắc lỗi ngữ pháp.
+2. Chọn 'accuracy'.`
+                },
+                {
+                    id: "u6_q12",
+                    type: "gapfill",
+                    question: "His ______ of the difficult concept was impressive.",
+                    placeholder: "______",
+                    options: ["comprehension", "hesitation", "gesture", "vocabulary"],
+                    correct: "comprehension",
+                    explanation: `1. 'comprehension' (sự thấu hiểu, lĩnh hội) của một khái niệm khó.
+2. Chọn 'comprehension'.`
+                },
+                {
+                    id: "u6_q13",
+                    type: "gapfill",
+                    question: "He speaks a local ______ of Vietnamese that is hard to understand.",
+                    placeholder: "______",
+                    options: ["dialect", "linguist", "accuracy", "fluency"],
+                    correct: "dialect",
+                    explanation: `1. 'dialect' (tiếng địa phương, phương ngữ) của tiếng Việt.
+2. Chọn 'dialect'.`
+                },
+                {
+                    id: "u6_q14",
+                    type: "gapfill",
+                    question: "Please ______ your answer by providing some specific examples.",
+                    placeholder: "______",
+                    options: ["illustrate", "stutter", "confirm", "recall"],
+                    correct: "illustrate",
+                    explanation: `1. 'illustrate' nghĩa là minh họa cho câu trả lời bằng cách đưa ra ví dụ.
+2. Chọn 'illustrate'.`
+                },
+                {
+                    id: "u6_q15",
+                    type: "gapfill",
+                    question: "The two world leaders met to ______ about global peace.",
+                    placeholder: "______",
+                    options: ["converse", "comprehend", "pronounce", "stutter"],
+                    correct: "converse",
+                    explanation: `1. 'converse' nghĩa là trò chuyện, đàm đạo.
+2. Chọn 'converse'.`
+                },
+                {
+                    id: "u6_q16",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: cl<span class='red-underline'>a</span>rify, demonstr<span class='red-underline'>a</span>te, n<span class='red-underline'>a</span>tive, transl<span class='red-underline'>a</span>te",
+                    options: ["A. clarify", "B. demonstrate", "C. native", "D. translate"],
+                    correct: "A. clarify",
+                    explanation: `1. Phân tích nguyên âm 'a':
+- cl[æ]rify (âm /æ/)
+- demonstr[eɪ]te (âm /eɪ/)
+- n[eɪ]tive (âm /eɪ/)
+- transl[eɪ]te (âm /eɪ/).
+2. Chọn A vì 'clarify' có nguyên âm phát âm khác.`
+                },
+                {
+                    id: "u6_q17",
+                    type: "mcq",
+                    question: "Choose the word with different primary STRESS: <span class='red-underline'>a</span>ccuracy, <span class='red-underline'>c</span>ommunication, <span class='red-underline'>f</span>luency, <span class='red-underline'>g</span>esture",
+                    options: ["A. accuracy", "B. communication", "C. fluency", "D. gesture"],
+                    correct: "B. communication",
+                    explanation: `1. Phân tích trọng âm:
+- AC-cu-ra-cy (âm 1)
+- com-mu-ni-CA-tion (âm 4)
+- FLU-en-cy (âm 1)
+- GES-ture (âm 1).
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q18",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: ge<span class='red-underline'>s</span>ture, linguis<span class='red-underline'>t</span>ics, <span class='red-underline'>s</span>ign, <span class='red-underline'>s</span>ophisticated",
+                    options: ["A. gesture", "B. linguistics", "C. sign", "D. sophisticated"],
+                    correct: "A. gesture",
+                    explanation: `1. Phân tích phát âm chữ 'g'/'s':
+- [dʒ]esture (âm /dʒ/)
+- lingui[s]tics (âm /s/)
+- [s]ign (âm /s/)
+- [s]ophisticated (âm /s/).
+2. Chọn A vì 'gesture' bắt đầu bằng âm dʒ.`
+                },
+                {
+                    id: "u6_q19",
+                    type: "mcq",
+                    question: "Choose the word with different primary STRESS: <span class='red-underline'>i</span>ncoherent, <span class='red-underline'>s</span>ophisticated, <span class='red-underline'>s</span>pontaneous, <span class='red-underline'>c</span>onjecture",
+                    options: ["A. incoherent", "B. sophisticated", "C. spontaneous", "D. conjecture"],
+                    correct: "A. incoherent",
+                    explanation: `1. Phân tích trọng âm:
+- in-co-HE-rent (âm 3)
+- so-PHIS-ti-ca-ted (âm 2)
+- spon-TA-ne-ous (âm 2)
+- con-JEC-ture (âm 2).
+2. Chọn A.`
+                },
+                {
+                    id: "u6_q20",
+                    type: "mcq",
+                    question: "Choose the word whose underlined part is pronounced differently: d<span class='red-underline'>e</span>fine, <span class='red-underline'>e</span>merge, <span class='red-underline'>e</span>volve, r<span class='red-underline'>e</span>call",
+                    options: ["A. define", "B. emerge", "C. evolve", "D. recall"],
+                    correct: "C. evolve",
+                    explanation: `1. Phân tích phát âm âm 'e':
+- d[ɪ]fine
+- [ɪ]merge
+- [ɪ]volve hoặc [iː]volve, nhưng trong phát âm chuẩn Anh Mỹ, 'evolve' thường phát âm nguyên âm đầu là /ɪ/ hoặc /i/. Tuy nhiên xét âm 'e' trong recall là /ɪ/. 'Evolve' có xu hướng nghiêng về /ɪ/ hoặc /iː/. Thường 'emerge' và 'evolve' có thể khác biệt nhẹ tùy phương ngữ, nhưng 'evolve' thường bắt đầu bằng /ɪ/ hoặc /iː/. Lựa chọn phù hợp nhất cho dạng bài là so sánh các biến thể âm ngắn/dài.`
+                },
+                {
+                    id: "u6_q21",
+                    type: "mcq",
+                    question: "What is the synonym of the word 'comprehend'?",
+                    options: ["A. make mistake", "B. understand", "C. forget", "D. clarify"],
+                    correct: "B. understand",
+                    explanation: `1. 'comprehend' đồng nghĩa với 'understand' (thấu hiểu).
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q22",
+                    type: "mcq",
+                    question: "In speech, what does 'hesitation' refer to?",
+                    options: ["A. Speaking extremely fast", "B. Pausing before saying something due to uncertainty", "C. Using hand movements", "D. Translating correctly"],
+                    correct: "B. Pausing before saying something due to uncertainty",
+                    explanation: `1. 'hesitation' là sự ngập ngừng, tạm dừng trước khi nói vì không chắc chắn.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q23",
+                    type: "mcq",
+                    question: "What is the opposite of 'incoherent speech'?",
+                    options: ["A. broken speech", "B. clear and logical speech", "C. sign language", "D. dialect"],
+                    correct: "B. clear and logical speech",
+                    explanation: `1. Trái nghĩa với 'incoherent' (không mạch lạc) là 'clear and logical' (rõ ràng và logic).
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q24",
+                    type: "mcq",
+                    question: "The sign language helps deaf people ______ with the world.",
+                    options: ["A. stutter", "B. communicate", "C. emerge", "D. define"],
+                    correct: "B. communicate",
+                    explanation: `1. Ngôn ngữ ký hiệu giúp người khiếm thính giao tiếp (communicate).
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q25",
+                    type: "mcq",
+                    question: "Could you please ______ the word 'linguistics' for me?",
+                    options: ["A. define", "B. stutter", "C. converse", "D. incoherent"],
+                    correct: "A. define",
+                    explanation: `1. 'define' nghĩa là định nghĩa (từ vựng).
+2. Chọn A.`
+                },
+                {
+                    id: "u6_q26",
+                    type: "mcq",
+                    question: "MATCHING: Connect 'mother' with its appropriate linguistic partner.",
+                    options: ["A. mother speaker", "B. mother tongue", "C. mother dialect", "D. mother language"],
+                    correct: "B. mother tongue",
+                    explanation: `1. 'mother tongue' là tiếng mẹ đẻ.
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q27",
+                    type: "mcq",
+                    question: "BINARY CHOICE: Select the correct way to express an agreement.",
+                    options: ["A. You can say that again!", "B. You can make that again!", "C. You can talk that again!", "D. You can speak that again!"],
+                    correct: "A. You can say that again!",
+                    explanation: `1. Thành ngữ chính xác là 'You can say that again!'.
+2. Chọn A.`
+                },
+                {
+                    id: "u6_q28",
+                    type: "mcq",
+                    question: "Which of these words refers to non-verbal communication?",
+                    options: ["A. vocabulary", "B. gesture", "C. mother tongue", "D. pronunciation"],
+                    correct: "B. gesture",
+                    explanation: `1. 'gesture' (cử chỉ, điệu bộ) là giao tiếp phi ngôn ngữ (non-verbal).
+2. Chọn B.`
+                },
+                {
+                    id: "u6_q29",
+                    type: "sign",
+                    question: "Look at the sign. What action does it recommend?",
+                    signHtml: `<div class="css-sign" style="border-color: #00b894;"><div class="css-sign-inner" style="color: #00b894;">USE<br>SIGN<br>LANGUAGE</div></div>`,
+                    options: ["A. Stop shouting", "B. Speak local dialect", "C. Communicate using sign language", "D. Use a translator"],
+                    correct: "C. Communicate using sign language",
+                    explanation: `1. Biển báo khuyên khích sử dụng ngôn ngữ ký hiệu.
+2. Chọn C.`
+                },
+                {
+                    id: "u6_q30",
+                    type: "phone",
+                    question: "Read the chat. What is their main issue?",
+                    phoneHtml: `<div class="phone-mockup">
+                        <div class="phone-bubble sender">I am struggling to converse with him because I don't know Spanish.</div>
+                        <div class="phone-bubble">Ah, you are experiencing a language barrier!</div>
+                    </div>`,
+                    options: ["A. Lack of gesture", "B. A language barrier", "C. Poor pronunciation", "D. Accent dialect"],
+                    correct: "B. A language barrier",
+                    explanation: `1. Đoạn hội thoại đề cập đến khó khăn khi trò chuyện bằng tiếng Tây Ban Nha vì rào cản ngôn ngữ.
+2. Chọn B.`
+                }
+            ]
+        };
+
+        let currentUnit = "unit4";
+        let currentTab = "tab-vocab";
+        let savedWords = JSON.parse(localStorage.getItem("saved_words") || "{}");
+        let quizAnswers = {}; // Bộ nhớ lưu trữ lựa chọn của học sinh cho bài làm
+
+        // --- HÀM THUẬT TOÁN XÁO TRỘN ĐÁP ÁN ĐỂ KHÔNG BỊ TRÙNG LẶP ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // --- CÁC HÀM HIỂN THỊ GIAO DIỆN CHÍNH ---
+
+        function switchUnit(unit) {
+            currentUnit = unit;
+            document.querySelectorAll(".btn-unit").forEach(btn => {
+                btn.classList.remove("active");
+                if (btn.textContent.toLowerCase().includes(unit.replace("unit", ""))) {
+                    btn.classList.add("active");
+                }
+            });
+            renderVocab();
+            renderQuiz();
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll(".btn-tab").forEach(btn => {
+                btn.classList.remove("active");
+                if (btn.getAttribute("onclick").includes(tabId)) {
+                    btn.classList.add("active");
+                }
+            });
+            document.querySelectorAll(".tab-content").forEach(content => {
+                content.classList.remove("active");
+            });
+            document.getElementById(tabId).classList.add("active");
+        }
+
+        // Thiết lập danh sách từ vựng đầy đủ 100% không cắt xén
+        function renderVocab() {
+            const container = document.getElementById("vocab-list-container");
+            container.innerHTML = "";
+            const list = vocabData[currentUnit];
+
+            list.forEach((item, index) => {
+                const cardContainer = document.createElement("div");
+                cardContainer.className = "vocab-card-container";
+
+                const isSaved = savedWords[item.word] ? "saved" : "";
+
+                cardContainer.innerHTML = `
+                    <div class="vocab-card" onclick="flipCard(this)">
+                        <div class="vocab-card-front">
+                            <div>
+                                <div class="vocab-word">${item.word}</div>
+                                <div class="vocab-pronounce">${item.pronounce}</div>
+                            </div>
+                            <div class="vocab-card-actions" onclick="event.stopPropagation()">
+                                <button class="btn-audio" onclick="speakWord('${item.word}')">🔊</button>
+                                <button class="btn-save ${isSaved}" onclick="toggleSaveWord(this, '${item.word}')">⭐</button>
+                            </div>
+                        </div>
+                        <div class="vocab-card-back">
+                            <div class="vocab-back-meaning">${item.translation}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(cardContainer);
+            });
+        }
+
+        function flipCard(cardElement) {
+            const container = cardElement.parentElement;
+            container.classList.toggle("flipped");
+        }
+
+        function toggleSaveWord(button, word) {
+            if (savedWords[word]) {
+                delete savedWords[word];
+                button.classList.remove("saved");
+            } else {
+                savedWords[word] = true;
+                button.classList.add("saved");
+            }
+            localStorage.setItem("saved_words", JSON.stringify(savedWords));
+        }
+
+        // Nạp và hiển thị bộ 30 câu hỏi trắc nghiệm của từng Unit
+        function renderQuiz() {
+            const container = document.getElementById("quiz-questions-container");
+            container.innerHTML = "";
+            quizAnswers = {}; // Khởi tạo lại bài làm
+            const questions = quizQuestions[currentUnit];
+
+            questions.forEach((q, qIdx) => {
+                const qCard = document.createElement("div");
+                qCard.className = "question-card";
+                qCard.id = `q_card_${q.id}`;
+
+                let questionBody = "";
+
+                if (q.type === "mcq" || q.type === "sign" || q.type === "phone") {
+                    let graphics = "";
+                    if (q.type === "sign") graphics = q.signHtml;
+                    if (q.type === "phone") graphics = q.phoneHtml;
+
+                    // Tiến hành xáo trộn các đáp án của câu hỏi
+                    let shuffledOptions = [...q.options];
+                    shuffleArray(shuffledOptions);
+
+                    let optionsHtml = "";
+                    shuffledOptions.forEach(opt => {
+                        optionsHtml += `
+                            <button class="option-btn" onclick="selectMcqAnswer('${q.id}', '${opt}', this)">
+                                ${opt}
+                            </button>
+                        `;
+                    });
+
+                    questionBody = `
+                        <div class="question-text">${q.question}</div>
+                        ${graphics}
+                        <div class="options-grid">${optionsHtml}</div>
+                    `;
+                } else if (q.type === "gapfill") {
+                    // Cơ chế Điền từ Gap Fill
+                    const questionWithGap = q.question.replace(q.placeholder, `
+                        <span class="gap-fill-span" id="gap_${q.id}" onclick="openGapFillPopup('${q.id}', '${q.options.join(',')}', '${q.correct}')">
+                            ${q.placeholder}
+                        </span>
+                    `);
+
+                    questionBody = `
+                        <div class="question-text">${questionWithGap}</div>
+                    `;
+                }
+
+                qCard.innerHTML = `
+                    <span class="question-number">Câu ${qIdx + 1}</span>
+                    ${questionBody}
+                    <div class="explanation-box" id="ex_${q.id}">
+                        <div class="explanation-title">💡 Giải thích chi tiết từ Ms Lê Hằng:</div>
+                        <div style="white-space: pre-line;">${q.explanation}</div>
+                    </div>
+                `;
+
+                container.appendChild(qCard);
+            });
+        }
+
+        // --- XỬ LÝ LỰA CHỌN CỦA HỌC SINH ---
+
+        // Trắc nghiệm MCQ
+        function selectMcqAnswer(qId, selectedOpt, btnElement) {
+            if (quizAnswers[qId]) return; // Nếu đã trả lời rồi thì không cho chọn lại
+
+            const qObj = quizQuestions[currentUnit].find(x => x.id === qId);
+            quizAnswers[qId] = selectedOpt;
+
+            const optionsGrid = btnElement.parentElement;
+            const buttons = optionsGrid.querySelectorAll(".option-btn");
+
+            if (selectedOpt.trim() === qObj.correct.trim()) {
+                btnElement.classList.add("correct");
+                playCorrectSound();
+                triggerConfetti();
+            } else {
+                btnElement.classList.add("wrong");
+                // Tự động tô màu xanh lá đáp án đúng để học sinh đối chiếu
+                buttons.forEach(btn => {
+                    if (btn.textContent.trim() === qObj.correct.trim()) {
+                        btn.classList.add("correct");
+                    }
+                });
+                btnElement.parentElement.parentElement.classList.add("shake");
+                playWrongSound();
+            }
+
+            // Tự động mở khung giải thích chi tiết ngay lập tức
+            document.getElementById(`ex_${qId}`).classList.add("visible");
+        }
+
+        // Điền từ Gap Fill
+        let activeGapId = "";
+        let activeGapCorrect = "";
+        function openGapFillPopup(qId, optionsStr, correct) {
+            if (quizAnswers[qId]) return;
+
+            activeGapId = qId;
+            activeGapCorrect = correct;
+
+            const options = optionsStr.split(",");
+            const popupOptions = document.getElementById("popup-options");
+            popupOptions.innerHTML = "";
+
+            options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "popup-opt-btn";
+                btn.textContent = opt;
+                btn.onclick = () => selectGapAnswer(opt);
+                popupOptions.appendChild(btn);
+            });
+
+            document.getElementById("overlay").classList.add("active");
+            document.getElementById("popup-selector").classList.add("active");
+        }
+
+        function closePopup() {
+            document.getElementById("overlay").classList.remove("active");
+            document.getElementById("popup-selector").classList.remove("active");
+        }
+
+        function selectGapAnswer(selectedOpt) {
+            closePopup();
+            const qId = activeGapId;
+            const gapSpan = document.getElementById(`gap_${qId}`);
+            gapSpan.textContent = selectedOpt;
+            gapSpan.classList.add("answered");
+
+            quizAnswers[qId] = selectedOpt;
+
+            if (selectedOpt === activeGapCorrect) {
+                gapSpan.style.color = "#00D26A";
+                playCorrectSound();
+                triggerConfetti();
+            } else {
+                gapSpan.style.color = "#FF4757";
+                document.getElementById(`q_card_${qId}`).classList.add("shake");
+                playWrongSound();
+            }
+
+            document.getElementById(`ex_${qId}`).classList.add("visible");
+        }
+
+        // Kích hoạt pháo hoa ăn mừng khi trả lời đúng
+        function triggerConfetti() {
+            confetti({
+                particleCount: 80,
+                spread: 60,
+                origin: { y: 0.75 }
+            });
+        }
+
+        // --- NỘP BÀI VÀ ĐÁNH GIÁ NĂNG LỰC ---
+        function submitQuiz() {
+            const questions = quizQuestions[currentUnit];
+            let correctCount = 0;
+            let answeredCount = 0;
+
+            questions.forEach(q => {
+                if (quizAnswers[q.id]) {
+                    answeredCount++;
+                    // So sánh không phân biệt khoảng trắng dư thừa
+                    if (quizAnswers[q.id].trim() === q.correct.trim()) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            if (answeredCount < questions.length) {
+                if (!confirm("Học sinh chưa hoàn thành hết tất cả 30 câu hỏi của Unit này. Con có chắc chắn muốn nộp bài tổng kết ngay không?")) {
+                    return;
+                }
+            }
+
+            const total = questions.length;
+            const percentage = (correctCount / total) * 100;
+            let feedback = "";
+
+            if (percentage < 50) {
+                feedback = "Điểm lần này chưa cao lắm, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!";
+            } else if (percentage >= 60 && percentage <= 80) {
+                feedback = "Con đã có tiến bộ khá ổn rồi, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!";
+            } else if (percentage >= 90) {
+                feedback = "Làm tốt lắm, con cố gắng ring điểm 10 ở lần sau nha!";
+                // Hiệu ứng pháo hoa kéo dài chúc mừng điểm tuyệt đối
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(triggerConfetti, i * 400);
+                }
+            }
+
+            // Hiển thị hộp thoại kết quả
+            document.getElementById("result-score-val").textContent = `${correctCount}/${total}`;
+            document.getElementById("result-feedback-val").innerHTML = `Ms Lê Hằng nhắn gửi:<br>"${feedback}"`;
+            
+            document.getElementById("overlay").classList.add("active");
+            document.getElementById("result-dialog").classList.add("active");
+        }
+
+        function closeResultDialog() {
+            document.getElementById("overlay").classList.remove("active");
+            document.getElementById("result-dialog").classList.remove("active");
+            // Tải lại bộ câu hỏi và khởi động lại bài thi từ đầu
+            renderQuiz();
+        }
+
+        // Khởi chạy mặc định khi load trang
+        window.onload = () => {
+            switchUnit("unit4");
+        };
+    </script>
+</body>
+</html>
